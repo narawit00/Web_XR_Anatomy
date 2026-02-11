@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Human Heart AR Experience</title>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #2196F3;
+            --glass: rgba(255, 255, 255, 0.85);
+            --accent-red: #ff4d4d;
+        }
+
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; background: #f0f0f0; }
+
+        model-viewer {
+            width: 100vw;
+            height: 100vh;
+            background-color: #f0f0f0;
+        }
+
+        /* --- Styling สำหรับจุด Hotspots --- */
+        .hotspot {
+            display: block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            background-color: var(--primary-blue);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        /* เมื่อจิ้มแล้วให้จุดขยายใหญ่ขึ้นเล็กน้อย */
+        .hotspot:not([data-visible]) {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .hotspot.active {
+            background-color: var(--accent-red);
+            transform: scale(1.3);
+        }
+
+        /* ป้ายชื่อที่เด้งออกมาจากจุด (Annotation) */
+        .annotation {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            color: #333;
+            display: block;
+            font-family: sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            left: calc(100% + 10px);
+            padding: 6px 12px;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        /* UI Elements อื่นๆ */
+        .side-bar {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+            display: flex; flex-direction: column; gap: 12px; z-index: 100;
+        }
+
+        .menu-btn {
+            width: 55px; height: 55px; background: var(--glass); backdrop-filter: blur(10px);
+            border-radius: 12px; border: 1px solid rgba(255,255,255,0.3);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: bold; color: #555; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer;
+        }
+
+        .menu-btn.active { background: var(--primary-blue); color: white; border: none; }
+
+        .info-sheet {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 450px; background: var(--glass); backdrop-filter: blur(20px);
+            border-radius: 24px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); z-index: 100;
+        }
+
+        .info-title { margin: 0; font-size: 20px; color: #333; }
+        .info-desc { margin: 8px 0; font-size: 14px; color: #666; line-height: 1.4; min-height: 40px; }
+
+        .action-bar { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-action { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-isolate { background: #e0e0e0; color: #333; }
+        .btn-ar { background: var(--primary-blue); color: white; }
+
+    </style>
+</head>
+<body>
+
+    <model-viewer 
+        id="heart-model"
+        src="scene.gltf" 
+        ar 
+        ar-modes="webxr scene-viewer quick-look" 
+        camera-controls 
+        shadow-intensity="2"
+        environment-image="neutral"
+        exposure="1.2"
+        auto-rotate
+        touch-action="pan-y">
+
+        <button class="hotspot" slot="hotspot-aorta" 
+            data-position="0.02m 0.12m 0.05m" data-normal="0m 0m 1m" 
+            data-title="Aorta (เอออร์ตา)" 
+            data-description="หลอดเลือดแดงใหญ่ที่สุดในร่างกาย ทำหน้าที่ส่งเลือดแดงไปเลี้ยงส่วนต่างๆ ของร่างกาย">
+            <div class="annotation">Aorta</div>
+        </button>
+
+        <button class="hotspot" slot="hotspot-left-atrium" 
+            data-position="-0.05m 0.05m 0.02m" data-normal="0m 0m 1m" 
+            data-title="Left Atrium (หัวใจห้องบนซ้าย)" 
+            data-description="รับเลือดที่มีออกซิเจนสูงจากปอด แล้วส่งต่อไปยังหัวใจห้องล่างซ้าย">
+            <div class="annotation">Left Atrium</div>
+        </button>
+
+        <button class="hotspot" slot="hotspot-right-ventricle" 
+            data-position="0.04m -0.02m 0.08m" data-normal="0m 0m 1m" 
+            data-title="Right Ventricle (หัวใจห้องล่างขวา)" 
+            data-description="ทำหน้าที่รับเลือดดำจากห้องบนขวา แล้วฉีดเลือดออกไปยังปอดเพื่อฟอกเลือด">
+            <div class="annotation">Right Ventricle</div>
+        </button>
+    <div class="side-bar">
+      <div class="menu-btn" onclick="location.href='../brain/brain.html'"><span></span>brain</div>
+      <div class="menu-btn" onclick="location.href='../human_lungs/lungs.html'"><span></span>Lungs</div>
+      <div class="menu-btn" onclick="location.href='../human_liver_and_gallbladder/Liver.html'"><span></span>Liver</div>
+      <div class="menu-btn active"><span></span>Heart</div>
+    </div>
+
+        <div class="info-sheet">
+            <div class="info-header">
+                <div>
+                    <h2 id="display-title" class="info-title">Human Heart (หัวใจ)</h2>
+                    <p id="display-focus" style="font-size: 12px; color: var(--primary-blue); font-weight: bold; margin: 0;">FOCUS: GENERAL</p>
+                </div>
+            </div>
+            <p id="display-desc" class="info-desc">
+               หัวใจทำหน้าที่ หมุนเวียนเลือด เพื่อนำ "ของดี" (ออกซิเจน/สารอาหาร) ไปแจกจ่าย และนำ "ของเสีย" กลับมากำจัด
+            </p>
+            <div class="action-bar">
+                <button class="btn-action btn-isolate" onclick="toggleRotate()">Pause Rotate</button>
+                <button class="btn-action btn-ar" onclick="activateAR()">View in Room (AR)</button>
+            </div>
+        </div>
+
+    </model-viewer>
+
+    <script>
+        const modelViewer = document.querySelector("#heart-model");
+        const displayTitle = document.querySelector("#display-title");
+        const displayDesc = document.querySelector("#display-desc");
+        const displayFocus = document.querySelector("#display-focus");
+
+        // ฟังก์ชันจัดการเมื่อจิ้มที่จุด Hotspot
+        const hotspots = document.querySelectorAll(".hotspot");
+        hotspots.forEach(hotspot => {
+            hotspot.addEventListener('click', () => {
+                // เปลี่ยนสีปุ่มที่เลือก
+                hotspots.forEach(h => h.classList.remove('active'));
+                hotspot.classList.add('active');
+
+                // ดึงข้อมูลจาก Data Attribute มาโชว์ที่หน้าจอ
+                const title = hotspot.dataset.title;
+                const desc = hotspot.dataset.description;
+
+                displayTitle.innerText = title;
+                displayDesc.innerText = desc;
+                displayFocus.innerText = `FOCUS: ${title.split(' ')[0]}`;
+
+                // หยุดหมุนชั่วคราวเพื่อให้ดูง่าย
+                modelViewer.autoRotate = false;
+            });
+        });
+
+        function activateAR() {
+            modelViewer.activateAR();
+        }
+
+        let isRotating = true;
+        function toggleRotate() {
+            isRotating = !isRotating;
+            modelViewer.autoRotate = isRotating;
+            event.target.innerText = isRotating ? "Pause Rotate" : "Resume Rotate";
+        }
+    </script>
+</body>
+</html>

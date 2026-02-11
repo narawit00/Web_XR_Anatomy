@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AR ANATOMY - เรียนรู้กายวิภาคด้วย AR</title>
+    <title>AR ANATOMY</title>
     <style>
         * {
             margin: 0;
@@ -247,7 +247,6 @@
 </head>
 <body>
     <div class="container">
-        <!-- ส่วนบน: ปุ่มความช่วยเหลือ -->
         <header class="header">
             <a href="#" class="help-btn" onclick="showHelp(); return false;">
                 <div class="help-icon">?</div>
@@ -255,7 +254,6 @@
             </a>
         </header>
 
-        <!-- ส่วนกลาง: โลโก้ -->
         <main class="main-content">
             <div class="logo-text">
                 <h1>AR</h1>
@@ -263,12 +261,8 @@
             </div>
         </main>
 
-        <!-- ส่วนล่าง: ปุ่มเริ่มต้น -->
         <footer class="footer">
             <button class="start-btn" onclick="startApp()">เริ่ม !</button>
-            <p class="login-text" onclick="showLogin()">
-                ถ้าต้องการ <strong>login</strong> กดตรงนี้!
-            </p>
         </footer>
     </div>
 
@@ -276,23 +270,29 @@
         // ฟังก์ชันเริ่มต้นใช้งานแอป
         function startApp() {
             const btn = document.querySelector('.start-btn');
+            // เอฟเฟกต์ปุ่มยุบลง
             btn.style.transform = 'scale(0.95)';
+            
             setTimeout(() => {
                 btn.style.transform = '';
                 console.log('เริ่มต้นใช้งาน AR ANATOMY!');
-                // window.location.href = '/main';
+                
+                // --- แก้ไขตรงนี้ครับ ---
+                // สั่งให้เปลี่ยนหน้าไปที่ไฟล์ Ar_view.html
+                window.location.href = 'Ar_view.html'; 
+                
             }, 150);
         }
 
         // ฟังก์ชันแสดงหน้า login
         function showLogin() {
             console.log('ไปยังหน้า Login');
-            // window.location.href = '/login';
         }
 
         // ฟังก์ชันแสดงความช่วยเหลือ
         function showHelp() {
             console.log('แสดงความช่วยเหลือ');
+            alert("กดปุ่ม 'เริ่ม !' เพื่อเข้าสู่โหมดดูโมเดล 3 มิติ");
         }
 
         // จัดการกับการเปลี่ยนขนาดจอ
@@ -305,25 +305,25 @@
             }, 100);
         });
 
-        // สำหรับ iOS Safari (จัดการกับ toolbar ที่ซ่อน/แสดง)
+        // สำหรับ iOS Safari
         window.addEventListener('orientationchange', () => {
             setTimeout(() => {
                 document.querySelector('.container').style.height = window.innerHeight + 'px';
             }, 100);
         });
 
-        // ตรวจสอบการสนับสนุน AR
+        // ตรวจสอบการสนับสนุน AR (Optional)
         if ('xr' in navigator) {
             navigator.xr.isSessionSupported('immersive-ar').then((supported) => {
                 if (supported) {
-                    console.log('อุปกรณ์นี้รองสนับสนุน AR');
+                    console.log('อุปกรณ์นี้รองรับ AR');
                 }
             }).catch(() => {
                 console.log('ไม่สามารถตรวจสอบการสนับสนุน AR ได้');
             });
         }
 
-        // ป้องกันการ scroll bounce บน iOS
+        // ป้องกันการ scroll bounce
         document.addEventListener('touchmove', function(e) {
             e.preventDefault();
         }, { passive: false });
